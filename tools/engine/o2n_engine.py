@@ -396,11 +396,11 @@ FIX = {
     },
     "devkitpro": {
         "linux": "devkitPro pacman: devkitpro.org/wiki/Getting_Started, then "
-                 "'sudo dkp-pacman -S switch-dev deko3d uam'",
+                 "'sudo dkp-pacman -S switch-dev deko3d uam switch-tools switch-glm'",
         "windows": "The devkitPro installer from devkitpro.org/wiki/Getting_Started "
                    "(select Switch development)",
         "macos": "devkitPro pacman: devkitpro.org/wiki/Getting_Started, then "
-                 "'sudo dkp-pacman -S switch-dev deko3d uam'",
+                 "'sudo dkp-pacman -S switch-dev deko3d uam switch-tools switch-glm'",
     },
     # Shown on Setup, beside the Build Ounce2NX itself group.
     "runtime": {

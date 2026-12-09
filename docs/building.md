@@ -4,7 +4,8 @@
 
 - Linux x86-64.
 - [devkitPro](https://devkitpro.org/) at `/opt/devkitpro` with devkitA64,
-  libnx, deko3d, uam and switch-tools.
+  libnx, deko3d, uam, switch-tools and switch-glm (the settings app's UI
+  needs GLM): `sudo dkp-pacman -S switch-dev deko3d uam switch-tools switch-glm`.
 - `make`, `git`, `patch`, `curl`, `sha256sum`, `python3` (with `venv`), a C
   and C++ compiler, `cmake` and `ninja`.
 - For the shader tools: `meson`, `bison`, `flex`, Python's `mako` module and
@@ -21,8 +22,8 @@ The Mac port is being tested; until it is, expect rough edges.
   `brew install cmake ninja meson bison flex sdl2 ffmpeg`. macOS's own
   bison is too old for uam; `build-shader-tools.sh` puts Homebrew's first.
 - `pip3 install mako` and the .NET 10 SDK for Apple Silicon from dot.net.
-- devkitPro's macOS installer, for `make` (the runtime and the settings
-  app).
+- devkitPro's macOS installer, then the packages above, for `make` (the
+  runtime and the settings app). macOS's own make (3.81) is enough.
 - With a small internal drive, keep the checkout, your dumps and the work
   and output folders on an external APFS drive (exFAT keeps no file
   permissions), and choose the desktop app's data folder there too
