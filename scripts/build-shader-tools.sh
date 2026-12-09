@@ -69,6 +69,22 @@ if [ "$(uname -s)" = Darwin ] && command -v brew >/dev/null 2>&1; then
     export PATH
 fi
 
+# uam's meson.build looks for mako with the Python meson itself runs on, not
+# the python3 on PATH. Homebrew's meson runs on Homebrew's Python, which a pip
+# install cannot reach (PEP 668), so on macOS meson and mako come from a venv
+# of their own under external/.
+BUILD_VENV="$ROOT/external/build-venv"
+use_build_venv() {
+    if [ ! -x "$BUILD_VENV/bin/meson" ] || ! "$BUILD_VENV/bin/python3" -c 'import mako' 2>/dev/null; then
+        echo "shader-tools: meson and mako in external/build-venv"
+        python3 -m venv "$BUILD_VENV"
+        "$BUILD_VENV/bin/python3" -m pip install --quiet "meson>=1.1" "mako>=1.1" ||
+            fail "could not install meson and mako into external/build-venv"
+    fi
+    PATH="$BUILD_VENV/bin:$PATH"
+    export PATH
+}
+
 # A hash of the files a part is built from.
 stamp_of() {
     { echo "$UAM_COMMIT"; find "$@" -type f -not -path '*/bin/*' -not -path '*/obj/*' \
@@ -79,12 +95,21 @@ stale() { # <output> <stamp file> <stamp>
     [ "$FORCE" = 1 ] || [ ! -e "$1" ] || [ "$(cat "$2" 2>/dev/null)" != "$3" ]
 }
 UAM_STAMP=$(stamp_of "$PATCH")
-XLATE_SC="${O2N_XLATE_SELF_CONTAINED:-0}"
+# On macOS the translator carries its runtime by default: the .NET installer
+# puts dotnet where an app started from Finder does not look.
+if [ "$(uname -s)" = Darwin ]; then
+    XLATE_SC="${O2N_XLATE_SELF_CONTAINED:-1}"
+else
+    XLATE_SC="${O2N_XLATE_SELF_CONTAINED:-0}"
+fi
 XLATE_STAMP="$(stamp_of "$ROOT/tools/shaders/xlate" "$ROOT/third_party/ryujinx-shader")-sc$XLATE_SC"
 
 # --- uam ---------------------------------------------------------------------
 if stale "$UAM_BIN" "$UAM_BIN.stamp" "$UAM_STAMP"; then
     need git "to fetch uam"
+    if [ "$(uname -s)" = Darwin ]; then
+        use_build_venv
+    fi
     need meson "to build uam"
     need ninja "to build uam"
     need c++ "to build uam"
@@ -157,7 +182,7 @@ if stale "$XLATE_OUT/o2n_xlate.dll" "$XLATE_OUT/.o2n-stamp" "$XLATE_STAMP"; then
     # Without the commit in the assembly's version: the same translator from
     # the same source at every commit (packs translate again for another).
     dotnet publish "$ROOT/tools/shaders/xlate/o2n_xlate.csproj" -c Release --nologo \
-        -o "$XLATE_OUT" --artifacts-path "$ROOT/external/xlate-build" "${sc[@]}" \
+        -o "$XLATE_OUT" --artifacts-path "$ROOT/external/xlate-build" ${sc[@]+"${sc[@]}"} \
         -nodeReuse:false -p:UseSharedCompilation=false \
         -p:IncludeSourceRevisionInInformationalVersion=false
     if [ "$XLATE_SC" = 1 ]; then

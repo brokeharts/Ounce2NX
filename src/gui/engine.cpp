@@ -586,6 +586,11 @@ int run(const std::vector<std::string>& args, Call call)
     }
     if (!g_settings.work.empty()) {
         envs.emplace_back("O2N_WORK", g_settings.work);
+    } else if (!g_settings.data.empty()) {
+        // No work folder of its own: it goes with a chosen app data folder
+        // (work/ in it, as the engine's default is work/ in the default one),
+        // so one choice moves both off a small drive.
+        envs.emplace_back("O2N_WORK", str(u8(g_settings.data) / "work"));
     }
     if (!g_settings.output.empty()) {
         envs.emplace_back("O2N_OUTPUT", g_settings.output);

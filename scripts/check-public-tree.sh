@@ -120,7 +120,7 @@ check_patterns() { # <message> <pattern file> <files...>
                 fail "$what '$p' in $f"
             fi
         done < "$pf"
-    done < <(cd "$ROOT" && printf '%s\0' "$@" | xargs -0 grep -IlZE -f "$pf" -- || true)
+    done < <(cd "$ROOT" && printf '%s\0' "$@" | xargs -0 grep -IlE --null -f "$pf" -- || true)
 }
 printf '%s\n' "${patterns[@]}" > "$TMP/path"
 : > "$TMP/title"

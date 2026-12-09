@@ -25,7 +25,8 @@ struct Settings
     std::string user;   // its user; empty: anonymous
     std::string pass;   // its password
     std::string keys;   // the keyset file: only its path is kept
-    std::string work;   // where shader packs are built; empty: the engine's default
+    std::string work;   // where shader packs are built; empty: work/ in a chosen
+                        // data folder, else the engine's default
     std::string output; // titles and shader packs (O2N_OUTPUT); empty: the defaults
     std::string data;   // the app's own data folder; empty: defaultDataDir()
     // Shader pack builds (Settings): processes at once and memory for

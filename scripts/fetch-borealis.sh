@@ -14,4 +14,9 @@ if [ "$(git -C "$DIR" rev-parse HEAD 2>/dev/null)" != "$COMMIT" ]; then
     git -C "$DIR" fetch --quiet origin "$COMMIT" 2>/dev/null || git -C "$DIR" fetch --quiet origin
     git -C "$DIR" checkout --quiet --force "$COMMIT"
 fi
+# Off Linux the desktop app builds borealis's own SDL (src/gui/CMakeLists.txt,
+# O2N_GUI_SYSTEM_SDL2), a submodule at the commit borealis pins.
+if [ "$(uname -s)" != Linux ] && [ ! -f "$DIR/library/lib/extern/SDL/CMakeLists.txt" ]; then
+    git -C "$DIR" submodule update --quiet --init --depth 1 library/lib/extern/SDL
+fi
 echo "  borealis:  $(git -C "$DIR" rev-parse --short HEAD) (external/borealis)"

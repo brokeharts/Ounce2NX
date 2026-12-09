@@ -30,7 +30,8 @@ To run a build from source instead: `make gui`, then
   folder (the app's own Python, tools and downloaded versions; a few GB).
   Choose the app data folder before the first setup, for example on an
   external drive when the internal one is small: only what is installed
-  from then on goes there.
+  from then on goes there. Without a work folder of its own, shader packs
+  are then built in `work/` inside it.
 - **Games**: the game profiles. **New game…** adds a game without a profile
   from a dump folder or a `.nup` file. A game's page shows its steps:
   1. **Game dump**: your dump folder, holding `base/` and/or
