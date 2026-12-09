@@ -5,7 +5,8 @@
 #   Ounce2NX.app/Contents/
 #     Info.plist
 #     MacOS/ounce2nx-gui          the app (scripts/build-gui.sh)
-#     MacOS/engine/o2n_fetch.py   the download helper, next to the app
+#     Resources/engine/o2n_fetch.py  the download helper (only signed code
+#                                 may be in MacOS/)
 #     Resources/resources/        borealis's ./resources/ (inside a .app,
 #                                 borealis works from Contents/Resources;
 #                                 third_party/borealis/o2n-borealis.patch)
@@ -63,7 +64,7 @@ rm -rf "$TMP"
 mkdir -p "$TMP/Contents/MacOS" "$TMP/Contents/Resources"
 
 cp "$GUI/ounce2nx-gui" "$TMP/Contents/MacOS/"
-cp -R "$GUI/engine" "$TMP/Contents/MacOS/engine"
+cp -R "$GUI/engine" "$TMP/Contents/Resources/engine"
 cp -R "$GUI/resources" "$TMP/Contents/Resources/resources"
 
 # The icon: every size iconutil takes up to the 256x256 source.
@@ -120,8 +121,10 @@ plutil -lint "$TMP/Contents/Info.plist" >/dev/null || fail "Info.plist does not 
 
 # Ad hoc: the executable was signed by the linker, but the bundle around it
 # is new; without a seal macOS may call it damaged.
-codesign --force --sign - --timestamp=none "$TMP" >/dev/null 2>&1 ||
+if ! out="$(codesign --force --sign - --timestamp=none "$TMP" 2>&1)"; then
+    echo "$out" >&2
     fail "codesign could not sign the bundle"
+fi
 codesign --verify --strict "$TMP" || fail "the bundle's signature does not verify"
 
 rm -rf "$APP"

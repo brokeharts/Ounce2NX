@@ -667,9 +667,20 @@ std::string payloadCheckout()
 
 std::string fetcherPath()
 {
-    std::string p = appDir() + "/engine/o2n_fetch.py";
     std::error_code ec;
-    return fs::is_regular_file(u8(p), ec) ? p : "";
+    std::string p = appDir() + "/engine/o2n_fetch.py";
+    if (fs::is_regular_file(u8(p), ec)) {
+        return p;
+    }
+#ifdef __APPLE__
+    // In Ounce2NX.app: Contents/Resources/engine (codesign allows only
+    // signed code in Contents/MacOS, where the executable is).
+    p = str(u8(appDir()).parent_path() / "Resources" / "engine" / "o2n_fetch.py");
+    if (fs::is_regular_file(u8(p), ec)) {
+        return p;
+    }
+#endif
+    return "";
 }
 
 int runFetch(const std::vector<std::string>& args, Call call)
