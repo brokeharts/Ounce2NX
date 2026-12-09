@@ -9,6 +9,15 @@
 # not go into this app.
 cmake_minimum_required(VERSION 3.20)
 
+# macOS: a set deployment target, before project(). borealis links CoreWLAN
+# only when CMAKE_OSX_DEPLOYMENT_TARGET is 10.6 or later, while its
+# desktop_darwin.mm uses CoreWLAN whenever the compiler's default target is:
+# left empty, the link fails on CWWiFiClient. 11.0 is the first macOS for
+# Apple Silicon.
+if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Darwin" AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "oldest macOS the app runs on" FORCE)
+endif()
+
 get_filename_component(O2N_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 set(BOREALIS_DIR "${O2N_ROOT}/external/borealis" CACHE PATH "borealis checkout")
 set(BOREALIS_LIBRARY "${BOREALIS_DIR}/library")
