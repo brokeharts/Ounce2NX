@@ -14,9 +14,43 @@
 #include "script.hpp"
 #include "tasks.hpp"
 
+#ifdef __APPLE__
+#include <string>
+#include <sys/stat.h>
+
+// An app started from Finder or the Dock gets launchd's PATH
+// (/usr/bin:/bin:/usr/sbin:/sbin), not the shell's: no Homebrew (its
+// python3, ffmpeg, meson), no .NET, and /usr/bin/python3 may be older than
+// the engine needs. Put those folders after what PATH has, where they exist.
+static void extendMacPath()
+{
+    const char* cur = std::getenv("PATH");
+    std::string path = cur && *cur ? cur : "/usr/bin:/bin:/usr/sbin:/sbin";
+    const char* extra[] = { "/opt/homebrew/bin", "/opt/homebrew/sbin", "/usr/local/bin",
+                            "/usr/local/share/dotnet" };
+    // Homebrew's and .NET's first: launchd's PATH has /usr/bin, whose
+    // python3 may be too old, and a shell's PATH has them first anyway.
+    std::string front;
+    for (const char* d : extra) {
+        struct stat st;
+        std::string padded = ":" + path + ":";
+        if (stat(d, &st) == 0 && S_ISDIR(st.st_mode) &&
+            padded.find(std::string(":") + d + ":") == std::string::npos) {
+            front += std::string(d) + ":";
+        }
+    }
+    if (!front.empty()) {
+        setenv("PATH", (front + path).c_str(), 1);
+    }
+}
+#endif
+
 int main(int argc, char* argv[])
 {
     using namespace o2n::gui;
+#ifdef __APPLE__
+    extendMacPath();
+#endif
     for (int i = 1; i < argc; i++) {
         if (std::strcmp(argv[i], "-d") == 0) {
             brls::Logger::setLogLevel(brls::LogLevel::LOG_DEBUG);

@@ -8,7 +8,7 @@ export DEVKITARM
 export DEVKITA64
 export PATH := $(DEVKITPRO)/tools/bin:$(DEVKITPRO)/devkitA64/bin:$(PATH)
 
-.PHONY: all app game gui shader-tools check-cave check-public clean
+.PHONY: all app game gui macapp shader-tools check-cave check-public clean
 
 all: app
 
@@ -28,6 +28,10 @@ game: app
 # SDL2. See docs/building.md.
 gui:
 	./scripts/build-gui.sh
+
+# The desktop app as build/Ounce2NX.app, on macOS (scripts/build-macapp.sh).
+macapp:
+	./scripts/build-macapp.sh
 
 # The offline shader tools under external/ (uam with Ounce2NX's patch, the
 # translator, Python for the extractor): needs meson, ninja, mako and the
