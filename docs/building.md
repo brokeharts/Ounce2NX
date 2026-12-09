@@ -12,6 +12,22 @@
 - For the desktop app: a C++17 compiler and SDL2 with its development files.
 - For `make game`: your own console's keyset.
 
+### macOS (Apple Silicon), in progress
+
+The Mac port is being tested; until it is, expect rough edges.
+
+- The Xcode command line tools: `xcode-select --install`.
+- [Homebrew](https://brew.sh), then
+  `brew install cmake ninja meson bison flex sdl2 ffmpeg`. macOS's own
+  bison is too old for uam; `build-shader-tools.sh` puts Homebrew's first.
+- `pip3 install mako` and the .NET 10 SDK for Apple Silicon from dot.net.
+- devkitPro's macOS installer, for `make` (the runtime and the settings
+  app).
+- With a small internal drive, keep the checkout, your dumps and the work
+  and output folders on an external APFS drive (exFAT keeps no file
+  permissions), and choose the desktop app's data folder there too
+  (Setup, Where files go).
+
 ## First setup
 
 ```bash

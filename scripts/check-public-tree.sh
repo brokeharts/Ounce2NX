@@ -46,7 +46,9 @@ for f in "${files[@]}"; do
         games/*.jpg|games/*.jpeg|games/*.png|games/*.bmp|games/*.webp)
             fail "game art is tracked: $f" ;;
     esac
-    size=$(stat -c %s "$ROOT/$f" 2>/dev/null || echo 0)
+    # wc -c, not stat -c: macOS's stat takes other options.
+    size=$({ wc -c < "$ROOT/$f"; } 2>/dev/null | tr -d ' ' || true)
+    size=${size:-0}
     if [ "$size" -gt 4194304 ]; then
         fail "file larger than 4 MiB: $f ($size bytes)"
     fi

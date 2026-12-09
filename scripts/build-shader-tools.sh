@@ -49,11 +49,31 @@ need() {
 
 mkdir -p "$ROOT/external/bin"
 
+# Linux and macOS (macOS has shasum, not always sha256sum). An array, not a
+# function: xargs runs it.
+if command -v sha256sum >/dev/null 2>&1; then
+    SHA256=(sha256sum)
+else
+    SHA256=(shasum -a 256)
+fi
+
+# macOS's own bison (2.3) is too old for uam: Homebrew's is keg-only, so put
+# it first when it is there.
+if [ "$(uname -s)" = Darwin ] && command -v brew >/dev/null 2>&1; then
+    for keg in bison flex; do
+        kp="$(brew --prefix "$keg" 2>/dev/null || true)"
+        if [ -n "$kp" ] && [ -x "$kp/bin/$keg" ]; then
+            PATH="$kp/bin:$PATH"
+        fi
+    done
+    export PATH
+fi
+
 # A hash of the files a part is built from.
 stamp_of() {
     { echo "$UAM_COMMIT"; find "$@" -type f -not -path '*/bin/*' -not -path '*/obj/*' \
-          -not -name '*.pyc' -print0 | sort -z | xargs -0 sha256sum | sed "s|$ROOT/||"; } |
-        sha256sum | cut -c1-16
+          -not -name '*.pyc' -print0 | sort -z | xargs -0 "${SHA256[@]}" | sed "s|$ROOT/||"; } |
+        "${SHA256[@]}" | cut -c1-16
 }
 stale() { # <output> <stamp file> <stamp>
     [ "$FORCE" = 1 ] || [ ! -e "$1" ] || [ "$(cat "$2" 2>/dev/null)" != "$3" ]
@@ -120,10 +140,12 @@ if stale "$XLATE_OUT/o2n_xlate.dll" "$XLATE_OUT/.o2n-stamp" "$XLATE_STAMP"; then
     need dotnet "the .NET 10 SDK, to build the translator"
     sc=()
     if [ "$XLATE_SC" = 1 ]; then
-        case "$(uname -m)" in
-            x86_64) rid=linux-x64 ;;
-            aarch64) rid=linux-arm64 ;;
-            *) fail "no .NET runtime for $(uname -m)" ;;
+        case "$(uname -s)-$(uname -m)" in
+            Linux-x86_64) rid=linux-x64 ;;
+            Linux-aarch64) rid=linux-arm64 ;;
+            Darwin-arm64) rid=osx-arm64 ;;
+            Darwin-x86_64) rid=osx-x64 ;;
+            *) fail "no .NET runtime for $(uname -s) $(uname -m)" ;;
         esac
         # No ICU on the user's system needed: the translator formats no text
         # by culture.

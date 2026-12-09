@@ -422,6 +422,8 @@ FIX = {
     "hacbrewpack": {
         "linux": "Part of a release's prebuilt tools; or run scripts/build-hacbrewpack.sh "
                  "(needs git, make and a C compiler)",
+        "macos": "Run scripts/build-hacbrewpack.sh (needs the Xcode command line tools: "
+                 "'xcode-select --install')",
         "any": "Part of a release's prebuilt tools; or build hacBrewPack and set "
                "O2N_HACBREWPACK to it",
     },
@@ -429,6 +431,8 @@ FIX = {
         "any": "Part of a release's prebuilt tools; or devkitPro's switch-tools",
     },
     "shader_tools": {
+        "macos": "Build them with 'make shader-tools': 'brew install meson ninja bison flex' "
+                 "and 'pip3 install mako' first, and the .NET 10 SDK from dot.net",
         "any": "Part of a release's prebuilt tools; or build them with 'make shader-tools' "
                "(needs meson, a C++ compiler, Python's mako and the .NET 10 SDK)",
     },
