@@ -48,6 +48,9 @@ Texts that no fetched source carries as a file of its own are in
 
 - borealis's notification manager is GPL-3.0. Neither app builds it: they
   use their own (`src/borealis_notify/`, MIT).
+- borealis (Apache-2.0) is built with one change of Ounce2NX's,
+  `third_party/borealis/o2n-borealis.patch`: on macOS it changes the working
+  directory only inside a `.app` bundle.
 - hacBrewPack is GPL-2.0, which the Apache-2.0 Mbed TLS in its checkout
   cannot be combined with. It is built against Mbed TLS 2.16.12 instead,
   used under the GPL-2.0-or-later.

@@ -14,6 +14,13 @@ if [ "$(git -C "$DIR" rev-parse HEAD 2>/dev/null)" != "$COMMIT" ]; then
     git -C "$DIR" fetch --quiet origin "$COMMIT" 2>/dev/null || git -C "$DIR" fetch --quiet origin
     git -C "$DIR" checkout --quiet --force "$COMMIT"
 fi
+# Ounce2NX's change to borealis (third_party/borealis/o2n-borealis.patch):
+# on macOS it leaves the working directory alone outside a ".app" bundle.
+# Applied once; a checkout of another commit above starts from a clean tree.
+PATCH="$ROOT/third_party/borealis/o2n-borealis.patch"
+if ! git -C "$DIR" apply --reverse --check "$PATCH" 2>/dev/null; then
+    git -C "$DIR" apply "$PATCH"
+fi
 # Off Linux the desktop app builds borealis's own SDL (src/gui/CMakeLists.txt,
 # O2N_GUI_SYSTEM_SDL2), a submodule at the commit borealis pins.
 if [ "$(uname -s)" != Linux ] && [ ! -f "$DIR/library/lib/extern/SDL/CMakeLists.txt" ]; then

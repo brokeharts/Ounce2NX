@@ -1,0 +1,30 @@
+diff --git a/library/lib/platforms/sdl/sdl_platform.cpp b/library/lib/platforms/sdl/sdl_platform.cpp
+index b858d0e0..bdf06bff 100644
+--- a/library/lib/platforms/sdl/sdl_platform.cpp
++++ b/library/lib/platforms/sdl/sdl_platform.cpp
+@@ -14,6 +14,7 @@
+     limitations under the License.
+ */
+ 
++#include <string.h> /* strstr */
+ #include <strings.h>
+ #include <unistd.h> /* chdir */
+ 
+@@ -55,10 +56,16 @@ SDLPlatform::SDLPlatform()
+ #elif defined(__APPLE__)
+     // Same behavior as GLFW, change to the app's Resources directory if run in a ".app" bundle
+     // Or to the executable's directory if run from other ways
++    // Ounce2NX: only inside a real ".app". For a bare executable whose folder
++    // name ends its own name (build/gui/ounce2nx-gui), CFBundle takes the
++    // folder for a flat bundle and SDL gives <folder>/Resources, which a
++    // case-insensitive volume matches with resources/: one folder too deep.
++    // Outside a ".app" the caller's working directory stays.
+     char *base_path = SDL_GetBasePath();
+     if (base_path)
+     {
+-        chdir(base_path);
++        if (strstr(base_path, ".app/Contents/Resources"))
++            chdir(base_path);
+         SDL_free(base_path);
+     }
+ #endif
