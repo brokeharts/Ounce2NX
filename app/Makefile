@@ -234,8 +234,10 @@ up%.dksh: UAM := $(if $(wildcard $(O2N_UAM)),$(O2N_UAM),$(DEVKITPRO)/tools/bin/u
 # of O2N_UAM_PATCHED) depend on it: Ounce2NX's uam built after a first make
 # rebuilds them at the next make.
 O2N_UAM_KIND := $(if $(wildcard $(O2N_UAM)),o2n,stock)
-ifneq ($(file < uam-kind),$(O2N_UAM_KIND))
-$(file > uam-kind,$(O2N_UAM_KIND))
+# $(shell), not $(file): macOS's make is GNU Make 3.81, which has no $(file)
+# (it expands to nothing there, and uam-kind was never written).
+ifneq ($(shell cat uam-kind 2>/dev/null),$(O2N_UAM_KIND))
+$(shell printf '%s\n' '$(O2N_UAM_KIND)' > uam-kind)
 endif
 ifeq ($(O2N_UAM_KIND),stock)
 $(info Ounce2NX's uam is not built (make shader-tools): this runtime keeps its present upscalers off)
