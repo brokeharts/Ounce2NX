@@ -272,6 +272,11 @@ std::string settingsFile()
 
 std::string dataDir()
 {
+    return g_settings.data.empty() ? defaultDataDir() : g_settings.data;
+}
+
+std::string defaultDataDir()
+{
     fs::path base;
 #ifdef _WIN32
     std::string local = env("LOCALAPPDATA");
@@ -378,6 +383,8 @@ void loadSettings()
             g_settings.work = v;
         } else if (k == "output") {
             g_settings.output = v;
+        } else if (k == "data") {
+            g_settings.data = v;
         } else if (k == "threads") {
             g_settings.threads = v;
         } else if (k == "memory") {
@@ -418,6 +425,7 @@ bool saveSettings(std::string* error)
         f << "keys = " << g_settings.keys << "\n";
         f << "work = " << g_settings.work << "\n";
         f << "output = " << g_settings.output << "\n";
+        f << "data = " << g_settings.data << "\n";
         f << "threads = " << g_settings.threads << "\n";
         f << "memory = " << g_settings.memory << "\n";
         f << "best_of_two = " << g_settings.bestOfTwo << "\n";
@@ -582,6 +590,8 @@ int run(const std::vector<std::string>& args, Call call)
     if (!g_settings.output.empty()) {
         envs.emplace_back("O2N_OUTPUT", g_settings.output);
     }
+    // For the doctor's "data" check only: the engine keeps nothing there.
+    envs.emplace_back("O2N_APP_DATA", dataDir());
     if (!g_settings.threads.empty()) {
         envs.emplace_back("O2N_SHADER_JOBS", g_settings.threads);
     }

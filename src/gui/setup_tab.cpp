@@ -34,8 +34,9 @@ const std::vector<Group>& groups()
         { "Build shader packs", "The game's shaders, translated for the Switch 1 GPU.",
           { "shader_tools", "dotnet", "shader_python", "memory" } },
         { "Re-encode movies", "", { "ffmpeg" } },
-        { "Where files go", "Titles and shader packs, and the room to build packs in.",
-          { "output", "work" } },
+        { "Where files go",
+          "Titles and shader packs, the room to build packs in, and the app's own files.",
+          { "output", "work", "data" } },
         { "Build Ounce2NX itself",
           "The runtime and the settings app from source, instead of the prebuilt tools.",
           { "devkitpro", "make", "cmake", "ninja" } },
@@ -427,6 +428,9 @@ class SetupTab : public brls::Box
         }
         if (id == "work") {
             return folderActions(&settings().work, "Where shader packs are built");
+        }
+        if (id == "data") {
+            return folderActions(&settings().data, "Where the app keeps its own files");
         }
         if (id == "shader_python" && st != "ok") {
             return button("Set it up", Kind::Secondary, [] {

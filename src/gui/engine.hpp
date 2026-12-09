@@ -27,6 +27,7 @@ struct Settings
     std::string keys;   // the keyset file: only its path is kept
     std::string work;   // where shader packs are built; empty: the engine's default
     std::string output; // titles and shader packs (O2N_OUTPUT); empty: the defaults
+    std::string data;   // the app's own data folder; empty: defaultDataDir()
     // Shader pack builds (Settings): processes at once and memory for
     // compiles in GiB (empty: the builder's defaults), and "on" for the
     // better of two versions of each shader (empty or "off": one version),
@@ -40,10 +41,14 @@ struct Settings
     std::vector<std::string> trusted;
 };
 Settings& settings();
-// The app's own data folder (downloaded checkouts go to checkouts/ in it):
+// The app's own data folder (downloaded checkouts go to checkouts/ in it,
+// the app's version with its Python too): the one chosen in Setup (Settings
+// data), else defaultDataDir(). A new choice applies to what is installed or
+// downloaded from then on; what is already in the old folder stays in use.
+std::string dataDir();
 // ~/.local/share/ounce2nx, %LOCALAPPDATA%\Ounce2NX, ~/Library/Application
 // Support/Ounce2NX.
-std::string dataDir();
+std::string defaultDataDir();
 void loadSettings();
 bool saveSettings(std::string* error = nullptr);
 std::string settingsFile();

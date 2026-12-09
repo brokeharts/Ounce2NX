@@ -448,6 +448,11 @@ FIX = {
     "output": {
         "any": "Choose a folder outside the checkout, or its private folder",
     },
+    "data": {
+        "any": "The app's own Python, tools and downloaded versions need a few GB: choose a "
+               "folder on a drive with room, such as an external SSD. Only what is installed "
+               "from then on goes there",
+    },
     "memory": {
         "any": "Shader packs need 16 GB of memory; with less, build the shader pack on "
                "another computer",
@@ -619,6 +624,14 @@ def doctor_checks():
                              if out_root else
                              "not chosen: titles go to %s, shader packs to the work folder" %
                              os.path.join(REPO, "build", "games"))))
+    app_data = os.environ.get("O2N_APP_DATA")
+    if app_data:  # set by the desktop app only
+        dfree = free_bytes(app_data)
+        out.append(check("data", "App data folder", ["nsp", "shaders"],
+                         dfree is not None and dfree >= DATA_FREE,
+                         ("%.0f GB free in %s" % (dfree / (1 << 30), app_data))
+                         if dfree is not None else "cannot read %s" % app_data,
+                         warn=dfree is not None))
     ffmpeg, ffmpeg_why = ffmpeg_check()
     out.append(check("ffmpeg", "ffmpeg with VP9", ["movies"], not ffmpeg_why,
                      ffmpeg_why or ffmpeg, optional=True))
@@ -1805,6 +1818,9 @@ LOG_KEEP = 20 << 20  # a longer job log is moved to job.log.1 at the next build
 # Free space a game's shader work wants: about 25 GB for 130,000 shaders
 # (docs/usage.md, "Shader pack").
 WORK_FREE = 30 << 30
+# What the desktop app's own folder should have free: its Python, the prebuilt
+# tools and a downloaded or bundled version or two.
+DATA_FREE = 5 << 30
 
 
 def default_work_root():
