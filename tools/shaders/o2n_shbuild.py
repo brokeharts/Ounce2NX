@@ -42,7 +42,8 @@ options:
                   thread but two, at least one)
   --timeout S     seconds per uam compile (default 3600)
   --mem-gib N     memory the uam compiles may use at once (default: the
-                  memory free when the build starts, less 2 GiB). Each
+                  memory free when the build starts, less 2 GiB, at least
+                  1 GiB; half of the RAM when the free memory is unknown). Each
                   compile counts 128 MiB plus 800 MiB per MiB of GLSL (the
                   largest shaders of two games peaked at 0.2 to 1.4 GB) and
                   waits while the sum would pass it; one larger than all of
@@ -1017,7 +1018,10 @@ def compile_memory(size):
 
 
 def free_memory():
-    """MemAvailable in bytes, or 0 when unknown."""
+    """Memory available to new processes in bytes, or 0 when unknown: MemAvailable on
+    Linux, the free, inactive, speculative and purgeable pages of vm_stat on macOS."""
+    if sys.platform == "darwin":
+        return darwin_free_memory()
     try:
         with open("/proc/meminfo") as f:
             for line in f:
@@ -1026,6 +1030,52 @@ def free_memory():
     except OSError:
         pass
     return 0
+
+
+def darwin_free_memory():
+    try:
+        r = subprocess.run(["vm_stat"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return 0
+    return parse_vm_stat(r.stdout)
+
+
+def parse_vm_stat(text):
+    """Bytes the free, inactive, speculative and purgeable pages of `vm_stat` output hold,
+    or 0 when the output has none of them."""
+    m = re.search(r"page size of (\d+) bytes", text)
+    if not m:
+        return 0
+    page = int(m.group(1))
+    pages = 0
+    for name in ("free", "inactive", "speculative", "purgeable"):
+        n = re.search(r"^Pages %s:\s+(\d+)\.?\s*$" % name, text, re.M)
+        if n:
+            pages += int(n.group(1))
+    return pages * page
+
+
+def total_memory():
+    """Bytes of RAM, or 0 when unknown."""
+    try:
+        if sys.platform == "darwin":
+            r = subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True,
+                               timeout=10)
+            return int(r.stdout.strip())
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
+        return 0
+
+
+def default_mem_budget():
+    """The compiles' memory without --mem-gib: the memory free now less 2 GiB. When that
+    is unknown, half of the RAM, so that an unknown is never taken as no limit; with
+    neither known, no limit."""
+    free = free_memory()
+    if free > 0:
+        return max(free - (2 << 30), 1 << 30)
+    total = total_memory()
+    return total // 2 if total > 0 else 0
 
 
 class MemBudget:
@@ -1062,7 +1112,7 @@ class Compiler:
         self.env = dict(os.environ)
         self.env.setdefault("UAM_RA_RETRIES", "16")
         self.prefix = ["setarch", "-R"] if shutil.which("setarch") else []
-        self.budget = MemBudget(opts.mem if opts.mem else free_memory() - (2 << 30))
+        self.budget = MemBudget(opts.mem if opts.mem else default_mem_budget())
 
     @contextlib.contextmanager
     def slot(self, src):
